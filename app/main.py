@@ -23,16 +23,42 @@ st.set_page_config(
 
 # Temporary mock client for testing without API credits
 
+import re
+
+def mock_response(**kwargs):
+    prompt = kwargs["input"]
+
+    question = prompt.split("User Question:")[-1].strip().lower()
+
+    if re.search(r"\bjavascript\b", question):
+        answer = (
+            "The uploaded documents do not contain "
+            "enough information about JavaScript."
+        )
+
+    elif re.search(r"\bjava\b", question):
+        answer = (
+            "The uploaded documents do not contain "
+            "enough information about Java."
+        )
+
+    elif re.search(r"\bpython\b", question):
+        answer = (
+            "Python is a programming language. "
+            "It is also used to implement the backend "
+            "of the DevDocs AI application."
+        )
+
+    else:
+        answer = (
+            "The uploaded documents do not contain "
+            "enough information to answer this question."
+        )
+
+    return SimpleNamespace(output_text=answer)
 mock_client = SimpleNamespace(
     responses=SimpleNamespace(
-        create=lambda **kwargs: SimpleNamespace(
-            output_text=(
-                "Python is a programming language. "
-                "According to the uploaded documentation, "
-                "it is also used to implement the backend "
-                "of the DevDocs AI application."
-            )
-        )
+        create=mock_response
     )
 )
 # ---------------- SESSION STATE ----------------
