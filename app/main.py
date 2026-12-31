@@ -37,6 +37,9 @@ mock_client = SimpleNamespace(
 )
 # ---------------- SESSION STATE ----------------
 
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
 if "chunks" not in st.session_state:
     st.session_state.chunks = []
 
@@ -303,17 +306,27 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.markdown('<div class="question-card">', unsafe_allow_html=True)
+st.markdown(
+    '<div class="question-card">',
+    unsafe_allow_html=True
+)
 
 st.write("Have a question about your technical documents?")
 
-question = st.text_input(
-    "Your question",
-    placeholder="Example: What is Python used for?",
-    label_visibility="collapsed"
-)
+with st.form("question_form", clear_on_submit=True):
 
-if st.button("✨ Ask DevDocs AI", use_container_width=True):
+    question = st.text_input(
+        "Your question",
+        placeholder="Example: What is Python used for?",
+        label_visibility="collapsed"
+    )
+
+    submitted = st.form_submit_button(
+        "✨ Ask DevDocs AI",
+        use_container_width=True
+    )
+
+if submitted:
 
     if not question.strip():
         st.warning("Please enter a question.")
@@ -332,20 +345,45 @@ if st.button("✨ Ask DevDocs AI", use_container_width=True):
                 client=mock_client
             )
 
-        st.subheader("🤖 AI Answer")
-        st.write(result["answer"])
+        st.session_state.messages.append({
+            "role": "user",
+            "content": question
+        })
 
-        st.subheader("📚 Sources")
-
-        for source in result["sources"]:
-
-            st.write(f"File: {source['filename']}")
-            st.write(f"Page: {source['page']}")
-            st.write(source["text"])
-            st.divider()
+        st.session_state.messages.append({
+            "role": "assistant",
+            "content": result["answer"],
+            "sources": result["sources"]
+        })
 
 st.markdown('</div>', unsafe_allow_html=True)
 
+
+# ---------------- CONVERSATION HISTORY ----------------
+
+if st.button("🗑️ Clear Chat"):
+
+    st.session_state.messages = []
+
+    st.rerun()
+
+st.markdown("### 💬 Conversation History")
+
+for message in st.session_state.messages:
+
+    with st.chat_message(message["role"]):
+
+        st.write(message["content"])
+
+        if message["role"] == "assistant":
+
+            with st.expander("📚 View Sources"):
+
+                for source in message["sources"]:
+
+                    st.write(f"File: {source['filename']}")
+                    st.write(f"Page: {source['page']}")
+                    st.write(source["text"])
 
 # ---------------- FOOTER ----------------
 
