@@ -4,6 +4,11 @@ DevDocs AI is a Retrieval-Augmented Generation (RAG) application that helps deve
 
 The application uses semantic search to retrieve relevant document passages and provides source references to help users locate the information.
 
+## Live Demo
+
+Try DevDocs AI here:
+https://devdocs-ai07.streamlit.app/
+
 ## Features
 
 - Upload multiple PDF and TXT documents.
