@@ -2,7 +2,20 @@
 import streamlit as st
 import tempfile
 from pathlib import Path
+
+import sys
+import streamlit as st
+import tempfile
+from pathlib import Path
+
+# Add the project root to Python's import path
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from app.retriever import search_documents
+from app.rag_pipeline import answer_question
+from types import SimpleNamespace
 
 from app.rag_pipeline import answer_question
 from types import SimpleNamespace
